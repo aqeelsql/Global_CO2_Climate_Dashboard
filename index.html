@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global CO2 & Climate Intelligence Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="tooltip" class="tooltip"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🌍</div>
+      <div>
+        <h1>Global CO2 & Climate Intelligence Dashboard</h1>
+        <p>Interactive D3.js analysis · CO2 emissions, fuel drivers, countries, and climate signals · 1990–2024</p>
+      </div>
+    </div>
+    <div class="badges">
+      <button id="themeToggle" class="pill">🌙 Dark</button>
+      <span class="pill green">D3.js Visual System</span>
+      <span class="pill green" id="dataBadge">Data loaded</span>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="field">
+      <label>Metric</label>
+      <select id="metricSelect">
+        <option value="co2_mt">Total CO2</option>
+        <option value="co2_per_capita_t">CO2 per capita</option>
+        <option value="temperature_anomaly_c">Temperature anomaly</option>
+        <option value="renewable_share_pct">Renewable share</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Continent</label>
+      <select id="continentSelect">
+        <option value="All">All Continents</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Country</label>
+      <select id="countrySelect">
+        <option value="All">All Countries</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>From Year</label>
+      <select id="yearFrom"></select>
+    </div>
+    <div class="field">
+      <label>To Year</label>
+      <select id="yearTo"></select>
+    </div>
+    <div class="field">
+      <label>Minimum CO2</label>
+      <select id="minCo2">
+        <option value="0">Any</option>
+        <option value="50">50 Mt+</option>
+        <option value="100">100 Mt+</option>
+        <option value="500">500 Mt+</option>
+        <option value="1000">1000 Mt+</option>
+      </select>
+    </div>
+    <button id="resetBtn" class="reset">× Reset</button>
+  </section>
+
+  <main>
+    <section id="kpiGrid" class="kpi-grid"></section>
+
+    <section id="insightGrid" class="insight-grid"></section>
+
+    <nav class="tabs">
+      <button class="active" data-tab="overview">Global Overview</button>
+      <button data-tab="signals">Climate Signals</button>
+      <button data-tab="drivers">Emission Drivers</button>
+      <button data-tab="country">Country Explorer</button>
+    </nav>
+
+    <section id="tab-overview" class="tab-panel active">
+      <div class="card wide">
+        <div class="card-header">
+          <div>
+            <h2>CO2 emissions trend by continent</h2>
+            <p>Line position shows emissions over time · hover for values · click legend to focus</p>
+          </div>
+          <span class="source-pill">Time series</span>
+        </div>
+        <div id="continentTrendChart" class="chart tall"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Emission share by continent</h2>
+              <p>Arc angle = share of selected emissions</p>
+            </div>
+            <span class="source-pill">Donut</span>
+          </div>
+          <div id="continentDonutChart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Top 10 countries by selected metric</h2>
+              <p>Bar length + color intensity = impact</p>
+            </div>
+            <span class="source-pill">Ranking</span>
+          </div>
+          <div id="topCountriesChart" class="chart"></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-header">
+          <div>
+            <h2>World emission map</h2>
+            <p>Circle size = CO2 emissions · color = continent · drag/scroll to zoom</p>
+          </div>
+          <span class="source-pill">Geo view</span>
+        </div>
+        <div id="bubbleMap" class="chart map"></div>
+      </div>
+    </section>
+
+    <section id="tab-signals" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Global CO2 vs temperature anomaly</h2>
+              <p>Dual-axis style comparison of climate signal and emissions</p>
+            </div>
+            <span class="source-pill">Correlation</span>
+          </div>
+          <div id="climateSignalChart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>GDP vs CO2 per capita</h2>
+              <p>Bubble size = total CO2 · brush to inspect selected countries</p>
+            </div>
+            <span class="source-pill">Scatter + brush</span>
+          </div>
+          <div id="scatterInfo" class="scatter-info">Drag on the scatter plot to select countries.</div>
+          <div id="gdpScatterChart" class="chart"></div>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-header">
+          <div>
+            <h2>Emission intensity heatmap</h2>
+            <p>Darker cells show higher CO2 intensity per economic output</p>
+          </div>
+          <span class="source-pill">Heatmap</span>
+        </div>
+        <div id="heatmapChart" class="chart tall"></div>
+      </div>
+    </section>
+
+    <section id="tab-drivers" class="tab-panel">
+      <div class="card wide">
+        <div class="card-header">
+          <div>
+            <h2>Global emissions by fuel source</h2>
+            <p>Stacked area shows contribution of coal, oil, gas, and cement</p>
+          </div>
+          <span class="source-pill">Stacked area</span>
+        </div>
+        <div id="fuelStackChart" class="chart tall"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Fuel mix in selected year</h2>
+              <p>Choose year using the global filter above</p>
+            </div>
+            <span class="source-pill">Composition</span>
+          </div>
+          <div id="fuelMixChart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Renewables vs emissions</h2>
+              <p>Shows whether cleaner energy share relates to emissions</p>
+            </div>
+            <span class="source-pill">Relationship</span>
+          </div>
+          <div id="renewablesChart" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-country" class="tab-panel">
+      <div class="card wide">
+        <div class="card-header">
+          <div>
+            <h2>Country explorer trend</h2>
+            <p>Select a country in filters to inspect its emissions path</p>
+          </div>
+          <span class="source-pill">Country focus</span>
+        </div>
+        <div id="countryTrendChart" class="chart tall"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Country fuel breakdown</h2>
+              <p>Fuel contribution for the selected country and year</p>
+            </div>
+            <span class="source-pill">Breakdown</span>
+          </div>
+          <div id="countryFuelChart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Selected country summary</h2>
+              <p>Important values for viva explanation</p>
+            </div>
+            <span class="source-pill">Table</span>
+          </div>
+          <div id="countryTable" class="table-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Global CO2 & Climate Intelligence Dashboard · Built with HTML, CSS, JavaScript and D3.js · Data Visualization CLO-5 Project
+  </footer>
+
+  <script src="data/dashboard_data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

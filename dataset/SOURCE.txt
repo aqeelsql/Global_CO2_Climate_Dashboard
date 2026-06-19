@@ -1,0 +1,23 @@
+Dataset note
+============
+
+The project includes a local classroom-ready CO2/climate dataset:
+
+- raw_climate_co2_dataset.csv
+- clean_climate_co2_dataset.csv
+
+It follows the same kind of fields normally used in public CO2 dashboards:
+country, year, continent, CO2 emissions, per-capita CO2, GDP, population,
+fuel-source emissions, renewable share, and temperature anomaly.
+
+Recommended official dataset for replacement if required:
+
+Our World in Data - CO2 and Greenhouse Gas Emissions
+https://github.com/owid/co2-data
+
+Official CSV file name:
+owid-co2-data.csv
+
+Direct online CSV saving was blocked in the terminal environment during project
+creation, so the included dataset was packaged locally to make the dashboard
+run immediately.
